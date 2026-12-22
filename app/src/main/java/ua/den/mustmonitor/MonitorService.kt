@@ -125,7 +125,7 @@ class MonitorService : Service() {
                     val raw = Inverter.poll(applicationContext)
                     if (raw != null) {
                         State.batteryWh = settings.batteryWh.toDouble()
-                        val v = Derive.apply(raw, settings, up, Clock.now(), State.gridOn)
+                        val v = Derive.apply(raw, settings, up, Clock.now(), State.gridOn, State.gridSince)
                         State.values = v
                         State.lastOk = Clock.now()
                         State.lastError = null

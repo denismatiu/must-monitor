@@ -23,8 +23,9 @@ object State {
     fun soc(v: Map<String, Double> = values): Double? =
         v["must_battery_soc_percent"] ?: v["must_battery_soc_energy_percent"] ?: v["must_battery_soc_estimate_percent"]
 
-    const val HISTORY_RETENTION_MS = 24 * 3600_000L
-    const val HISTORY_MAX = 3200
+    const val HISTORY_RETENTION_MS = 7 * 24 * 3600_000L
+    /** 30 s rows for 7 days is 20160; a little headroom for clock jumps. */
+    const val HISTORY_MAX = 21_000
 
     private enum class Agg { AVG, MAX }
     private class Col(val name: String, val src: String, val agg: Agg)
@@ -111,7 +112,8 @@ object State {
         history.clear()
         history.addAll(all)
         trim()
-        add.count { r -> history.any { it === r } }
+        val kept = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<DoubleArray, Boolean>()).apply { addAll(history) }
+        add.count { it in kept }
     }
 
     fun historySince(ts: Double): List<DoubleArray> = synchronized(history) { history.filter { it[0] > ts } }

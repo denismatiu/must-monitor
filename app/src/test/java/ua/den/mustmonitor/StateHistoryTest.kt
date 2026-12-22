@@ -52,16 +52,16 @@ class StateHistoryTest {
     private fun now() = System.currentTimeMillis() / 1000
 
     @Test fun retentionAndSort() {
-        State.loadHistory(listOf(row(now() - 10), row(now() - 90_000), row(now() - 20)))
+        State.loadHistory(listOf(row(now() - 10), row(now() - 8 * 86_400), row(now() - 20)))
         val s = State.historySnapshot()
         assertEquals(2, s.size)
         assertTrue(s[0][0] < s[1][0])
     }
 
     @Test fun maxRows() {
-        State.loadHistory((0 until 3300).map { row(now() - 3300 + it) })
+        State.loadHistory((0 until State.HISTORY_MAX + 100).map { row(now() - State.HISTORY_MAX - 100 + it) })
         assertEquals(State.HISTORY_MAX, State.historySnapshot().size)
-        assertEquals((now() - 3300 + 100).toDouble(), State.historySnapshot().first()[0], 2.0)
+        assertEquals((now() - State.HISTORY_MAX).toDouble(), State.historySnapshot().first()[0], 2.0)
     }
 
     @Test fun storeRoundTrip() {
@@ -81,7 +81,7 @@ class StateHistoryTest {
         val n = State.historyKeys.size
         fun line(ts: Long, load: String) = (listOf(ts.toString(), load) + List(n - 1) { "1" }).joinToString(",")
         File(dir, "history.csv").writeText(listOf(header, line(now() - 5, "65485"), "garbage", "", "abc,1,2",
-            line(now() - 4, "10"), line(now() - 200_000, "10"), "${now()},1,2").joinToString("\n"))
+            line(now() - 4, "10"), line(now() - 8 * 86_400, "10"), "${now()},1,2").joinToString("\n"))
         val rows = HistoryStore(dir).load()
         assertEquals(2, rows.size)
         assertTrue(rows[0][col("must_load_power_watts")].isNaN())

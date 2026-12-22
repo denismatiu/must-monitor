@@ -210,6 +210,20 @@ class BatteryDeriveTest {
         assertEquals(0.5 * 3000 / 143.0 * 3600, out["must_battery_runtime_seconds"]!!, 60.0)
     }
 
+    @Test fun runtimeByVoltageUsesVoltageSoc() {
+        prefs.saveSocEnergy(60.0, wall)
+        val out = Derive.apply(raw(batteryW = 143.0, load = 100.0), prefs, 0, wall, false)
+        val vs = out["must_battery_soc_estimate_percent"]!!
+        val expected = (vs - Battery.RESERVE_PERCENT).coerceAtLeast(0.0) / 100 * 3000 / 143.0 * 3600
+        assertEquals(expected, out["must_battery_runtime_voltage_seconds"]!!, 60.0)
+    }
+
+    @Test fun noRuntimeByVoltageWhileCharging() {
+        prefs.saveSocEnergy(50.0, wall)
+        val out = Derive.apply(raw(batteryW = -950.0, volts = 26.5), prefs, 0, wall, true)
+        assertNull(out["must_battery_runtime_voltage_seconds"])
+    }
+
     @Test fun staleCounterKeptWhileChargingInsteadOfInflatedVoltage() {
         prefs.saveSocEnergy(74.5, wall - 15 * 3600_000L)
         val out = Derive.apply(raw(batteryW = -900.0, volts = 28.3), prefs, 0, wall, true)

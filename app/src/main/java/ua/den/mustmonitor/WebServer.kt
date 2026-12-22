@@ -89,6 +89,7 @@ class WebServer(private val ctx: Context, private val settings: Settings, port: 
             .put("phoneLowPercent", settings.phoneLowPercent)
             .put("inverterOfflineAlert", settings.inverterOfflineAlert)
             .put("tgLang", settings.tgLang)
+            .put("theme", settings.theme)
             .put("backupLast", Backup.lastAuto)
             .put("backupError", Backup.lastAutoError ?: JSONObject.NULL)
             .toString()
@@ -113,6 +114,7 @@ class WebServer(private val ctx: Context, private val settings: Settings, port: 
             it.trim().replace(',', '.').toDoubleOrNull()?.takeIf { v -> v in 10.0..70.0 } ?: return bad("напруга повного заряду має бути 10–70 V", "full-charge voltage must be 10–70 V")
         }
         val tgLang = f["tgLang"]?.let { it.takeIf { l -> l == "uk" || l == "en" } ?: return bad("невірна мова", "invalid language") }
+        val theme = f["theme"]?.let { it.takeIf { x -> x in Settings.THEMES } ?: return bad("невірна тема", "invalid theme") }
         val lowPct = f["phoneLowPercent"]?.let { it.trim().toIntOrNull()?.takeIf { p -> p in 1..90 } ?: return bad("поріг має бути 1–90%", "threshold must be 1–90%") }
 
         if (token.isNotEmpty()) settings.tgToken = token
@@ -126,6 +128,7 @@ class WebServer(private val ctx: Context, private val settings: Settings, port: 
         f["inverterOfflineAlert"]?.let { settings.inverterOfflineAlert = it == "1" }
         lowPct?.let { settings.phoneLowPercent = it }
         tgLang?.let { settings.tgLang = it; L10n.messages = it }
+        theme?.let { settings.theme = it }
         if (f["socReset"] == "1") Battery.reset(settings)
         Backup.dirty = true
         return json(settingsJson())
@@ -274,6 +277,7 @@ class WebServer(private val ctx: Context, private val settings: Settings, port: 
             else -> JSONObject.NULL
         })
         o.put("socReservePercent", Battery.RESERVE_PERCENT)
+        o.put("theme", settings.theme)
         o.put("deviceBattery", State.deviceBatteryPercent ?: JSONObject.NULL)
         o.put("deviceCharging", State.deviceCharging)
         o.put("startupErrors", JSONObject(State.startupErrors.toMap()))
@@ -292,7 +296,8 @@ class WebServer(private val ctx: Context, private val settings: Settings, port: 
         val rows = JSONArray()
         for (r in State.historySince(since)) {
             val a = JSONArray()
-            for (x in r) a.put(if (x.isNaN()) JSONObject.NULL else x)
+            // 7 days is ~20k rows: keep the JSON small (2 decimals is more than the inverter's precision)
+            for (x in r) a.put(if (x.isNaN()) JSONObject.NULL else if (x == Math.rint(x)) x.toLong() else Math.round(x * 100) / 100.0)
             rows.put(a)
         }
         o.put("rows", rows)

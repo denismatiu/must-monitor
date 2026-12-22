@@ -7,7 +7,9 @@
 <meta name="theme-color" content="#0f1115">
 <title>Must Monitor</title>
 <style>
-  :root { --bg:#0f1115; --card:#181b22; --line:#262a33; --fg:#e6e8ee; --dim:#8a90a0; --ok:#3ecf8e; --warn:#f5a524; --bad:#f31260; --pv:#f5c542; --load:#4ea1ff; --bat:#b57cff; --grid:#2dd4bf; --focus:#4ea1ff; }
+  :root { --bg:#0f1115; --card:#181b22; --line:#262a33; --fg:#e6e8ee; --dim:#8a90a0; --ok:#3ecf8e; --warn:#f5a524; --bad:#f31260; --pv:#f5c542; --load:#4ea1ff; --bat:#b57cff; --grid:#2dd4bf; --focus:#4ea1ff;
+    --c-text:#9aa0b0; --c-strong:#e6e8ee; --c-grid:#22262e; --c-zero:#3a404d; --c-cross:#5a6070; --c-tip:rgba(15,17,21,.94); --c-tipline:#2f3440;
+    --c-hole:rgba(15,17,21,.75); --c-hatch:rgba(138,144,160,.18); --c-shade:rgba(243,18,96,.13); --alert-fg:#ff8fb0; --alert-bg:rgba(243,18,96,.12); --notice-fg:#9cc8ff; --notice-bg:rgba(78,161,255,.12); }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--fg); }
   @media (min-width: 1200px) { body { padding:0 24px; font-size:17px; } }
@@ -30,8 +32,10 @@
   .flow.chg { color:var(--ok); } .flow.dis { color:var(--warn); }
   .gridline { margin-top:6px; font-size:14px; }
   .gridline.on { color:var(--ok); } .gridline.off { color:var(--bad); }
+  .outline { margin-top:4px; font-size:14px; color:var(--fg); }
+  .outline:empty { display:none; }
   .sub { color:var(--dim); font-size:12px; margin-top:8px; line-height:1.4; }
-  .alert { margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(243,18,96,.12); color:#ff8fb0; font-size:13px; }
+  .alert { margin-top:10px; padding:8px 10px; border-radius:8px; background:var(--alert-bg); color:var(--alert-fg); font-size:13px; }
   .alert:empty { display:none; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin:0 16px; }
   .card { background:var(--card); border-radius:12px; padding:12px; }
@@ -46,6 +50,13 @@
   .tabs { display:flex; background:var(--card); border-radius:999px; padding:3px; }
   .tabs button { background:none; border:0; color:var(--dim); min-height:40px; padding:0 16px; border-radius:999px; font:inherit; font-size:14px; cursor:pointer; }
   .tabs button[aria-pressed="true"] { background:var(--line); color:var(--fg); }
+  .tabs button.custom { padding:0 12px; }
+  @media (max-width:420px) { .tabs button, .tabs button.custom { padding:0 9px; font-size:13px; } }
+  .custom-range { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; margin:-2px 16px 10px; font-size:14px; color:var(--dim); }
+  .custom-range[hidden] { display:none; }
+  .custom-range input, .custom-range select { background:var(--card); border:1px solid var(--line); color:var(--fg); border-radius:8px; padding:8px; font:inherit; font-size:15px; min-height:40px; }
+  .custom-range input { width:5.5em; }
+  .custom-range button { background:var(--line); border:0; color:var(--fg); border-radius:8px; padding:0 16px; min-height:40px; font:inherit; font-size:14px; cursor:pointer; }
   .stats { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; margin:0 16px; }
   .stats .v { font-size:18px; }
   .chart { margin:10px 16px; background:var(--card); border-radius:12px; padding:12px; }
@@ -74,7 +85,7 @@
   .btns { display:flex; flex-wrap:wrap; gap:8px; }
   .btns button, .chat-pick button { background:var(--line); color:var(--fg); border:0; border-radius:8px; min-height:44px; padding:0 16px; font:inherit; font-size:14px; cursor:pointer; }
   .btns button.primary { background:var(--load); color:#071222; font-weight:600; }
-  .btns button.danger { background:none; border:1px solid #5a2433; color:#ff8fb0; }
+  .btns button.danger { background:none; border:1px solid var(--bad); color:var(--alert-fg); }
   .btns button:disabled { opacity:.55; cursor:default; }
   .hint { font-size:12px; color:var(--dim); line-height:1.5; }
   .msg { font-size:13px; min-height:1em; }
@@ -84,17 +95,89 @@
   footer { color:var(--dim); font-size:12px; padding:8px 16px 20px; line-height:1.6; }
   footer a { color:var(--dim); }
   .btns a.btn, .btns label.btn { display:inline-flex; align-items:center; background:var(--line); color:var(--fg); border-radius:8px; min-height:44px; padding:0 16px; font-size:14px; text-decoration:none; cursor:pointer; }
-  .notice { padding:10px 12px; border-radius:8px; background:rgba(78,161,255,.12); color:#9cc8ff; font-size:13px; line-height:1.5; }
+  .notice { padding:10px 12px; border-radius:8px; background:var(--notice-bg); color:var(--notice-fg); font-size:13px; line-height:1.5; }
   .notice:empty { display:none; }
   .lang { background:var(--card); color:var(--fg); border:0; border-radius:999px; min-height:32px; padding:0 12px; font:inherit; font-size:13px; cursor:pointer; }
+
+  /* ---------- themes (Settings → Appearance); palettes only change CSS variables ---------- */
+  [hidden] { display:none !important; }
+  body.t-light, body.t-kawaii { color-scheme:light; }
+  body.t-light { --bg:#f4f5f8; --card:#ffffff; --line:#e1e4ea; --fg:#14171f; --dim:#5d6473; --ok:#178a55; --warn:#b86e00; --bad:#d10a4a; --pv:#c08f00; --load:#1f6fe0; --bat:#8447de; --grid:#0d9488; --focus:#1f6fe0;
+    --c-text:#5d6473; --c-strong:#14171f; --c-grid:#eceef2; --c-zero:#c5cad4; --c-cross:#9aa0b0; --c-tip:rgba(255,255,255,.97); --c-tipline:#d5d9e0;
+    --c-hole:rgba(244,245,248,.85); --c-hatch:rgba(93,100,115,.2); --c-shade:rgba(209,10,74,.08); --alert-fg:#a3063a; --alert-bg:rgba(209,10,74,.08); --notice-fg:#1d4f9a; --notice-bg:rgba(31,111,224,.08); }
+  body.t-kawaii { --bg:#fff0f6; --card:#ffffff; --line:#ffd3e4; --fg:#4a1d36; --dim:#a25a7e; --ok:#1f9d63; --warn:#c96a00; --bad:#e11d48; --pv:#e09400; --load:#e8479a; --bat:#9b4de0; --grid:#0f9e8e; --focus:#e8479a;
+    --c-text:#a25a7e; --c-strong:#4a1d36; --c-grid:#ffe6f0; --c-zero:#f7a8c8; --c-cross:#e8a0c0; --c-tip:rgba(255,255,255,.97); --c-tipline:#ffc4da;
+    --c-hole:rgba(255,240,246,.85); --c-hatch:rgba(162,90,126,.22); --c-shade:rgba(225,29,72,.07); --alert-fg:#b0123a; --alert-bg:rgba(225,29,72,.08); --notice-fg:#9b2c66; --notice-bg:rgba(232,71,154,.1); }
+  body.t-kawaii .card, body.t-kawaii .hero, body.t-kawaii .chart, body.t-kawaii details.settings { border:1px solid var(--line); border-radius:20px; }
+  body.t-kawaii .btns button.primary { color:#fff; }
+  body.t-halloween { --bg:#120b16; --card:#1d1323; --line:#35233d; --fg:#f6ecf8; --dim:#a68cb0; --ok:#7fd88f; --warn:#ff9a1f; --bad:#ff4545; --pv:#ffd23f; --load:#ff8a00; --bat:#c07cff; --grid:#5fd3c8; --focus:#ff8a00;
+    --c-grid:#2a1c31; --c-zero:#4a3352; --c-tip:rgba(18,11,22,.95); --c-tipline:#4a3352; --c-hole:rgba(18,11,22,.8); }
+  body.t-halloween .card, body.t-halloween .hero, body.t-halloween .chart { box-shadow:inset 0 2px 0 rgba(255,138,0,.45); }
+  body.t-portal { --bg:#07110c; --card:#0f1d16; --line:#1d3628; --fg:#e3fbe8; --dim:#83a892; --ok:#97ce4c; --warn:#f0c03a; --bad:#ff4d6d; --pv:#f0e14a; --load:#3fd0ff; --bat:#e45bff; --grid:#97ce4c; --focus:#97ce4c;
+    --c-grid:#14271d; --c-zero:#2b4a39; --c-tip:rgba(7,17,12,.95); --c-tipline:#2b4a39; --c-hole:rgba(7,17,12,.8); }
+  body.t-portal .card, body.t-portal .hero, body.t-portal .chart { box-shadow:0 0 0 1px rgba(151,206,76,.18), 0 0 18px rgba(151,206,76,.06); }
+  body.t-portal h1 { color:#b8f36b; text-shadow:0 0 10px rgba(151,206,76,.6); }
+
+  #fx { position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:50; }
+  .garland { display:flex; justify-content:space-around; height:18px; overflow:hidden; padding:0 6px;
+    background:linear-gradient(#2c3a2c, #2c3a2c) 0 3px / 100% 1px no-repeat; }
+  .garland i { width:7px; height:11px; margin-top:4px; border-radius:50% 50% 45% 45%; animation:blink 1.8s ease-in-out infinite alternate; }
+  .garland i:nth-child(4n+1) { background:#ff4d4d; box-shadow:0 0 8px #ff4d4d; }
+  .garland i:nth-child(4n+2) { background:#3ecf8e; box-shadow:0 0 8px #3ecf8e; animation-delay:-.45s; }
+  .garland i:nth-child(4n+3) { background:#f5c542; box-shadow:0 0 8px #f5c542; animation-delay:-.9s; }
+  .garland i:nth-child(4n+4) { background:#4ea1ff; box-shadow:0 0 8px #4ea1ff; animation-delay:-1.35s; }
+  body.t-halloween .garland i { background:#ff8a00 !important; box-shadow:0 0 8px #ff8a00 !important; }
+  body.t-halloween .garland i:nth-child(3n) { background:#a855f7 !important; box-shadow:0 0 8px #a855f7 !important; }
+  @keyframes blink { from { opacity:.25; } to { opacity:1; } }
+  h1 .deco:empty { display:none; }
+  body.t-xmas .card, body.t-xmas .hero, body.t-xmas .chart, body.t-xmas details.settings { box-shadow:inset 0 3px 0 rgba(255,255,255,.78); }
+  body.fancy .hero { position:relative; overflow:hidden; padding-bottom:40px; }
+  .flyer { position:fixed; top:70px; left:0; z-index:51; font-size:28px; white-space:nowrap; pointer-events:none; animation:fly 45s linear infinite; }
+  .flyer > span { display:inline-block; animation:bob 1.2s ease-in-out infinite alternate; }
+  .flyer > span:nth-child(2) { animation-delay:-.3s; } .flyer > span:nth-child(3) { animation-delay:-.6s; } .flyer > span:nth-child(4) { animation-delay:-.9s; }
+  .flyer .santa { margin-right:-.45em; position:relative; top:-.25em; z-index:1; }
+  body.t-halloween .flyer { animation-duration:30s; top:110px; }
+  body.t-halloween .flyer > span { animation-duration:.25s; }   /* flapping */
+  body.t-portal .flyer { animation-name:fly-lr; animation-duration:38s; }
+  @keyframes fly { 0% { transform:translateX(100vw); } 30%, 100% { transform:translateX(-110%); } }
+  @keyframes fly-lr { 0% { transform:translateX(-110%); } 30%, 100% { transform:translateX(100vw); } }
+  @keyframes bob { from { transform:translateY(-4px); } to { transform:translateY(5px); } }
+  .walkers { position:absolute; left:16px; right:16px; bottom:4px; height:30px; pointer-events:none; }
+  .walkers > span { position:absolute; bottom:0; font-size:24px; animation:walk 26s linear infinite; }
+  .walkers > span > b { display:inline-block; font-weight:normal; animation:waddle .5s ease-in-out infinite alternate; transform-origin:50% 100%; }
+  .walkers > span:nth-child(2) { font-size:18px; animation-delay:-1.4s; }
+  .walkers > span:nth-child(3) { font-size:16px; animation-delay:-2.4s; }
+  .walkers > span:nth-child(4) { animation-duration:34s; animation-delay:-17s; }
+  .walkers .corner { left:auto; right:0; animation:none; font-size:20px; }
+  @keyframes walk { 0% { left:0; transform:scaleX(-1); } 49.9% { left:calc(100% - 60px); transform:scaleX(-1); } 50% { left:calc(100% - 60px); transform:scaleX(1); } 100% { left:0; transform:scaleX(1); } }
+  @keyframes waddle { from { transform:rotate(-9deg); } to { transform:rotate(9deg); } }
+  body.t-halloween .walkers > span:nth-child(2) > b { animation:float 2.4s ease-in-out infinite alternate; }   /* the ghost floats */
+  @keyframes float { from { transform:translateY(0); opacity:.65; } to { transform:translateY(-10px); opacity:1; } }
+  .portal-ring { display:inline-block; width:34px; height:34px; border-radius:50%; vertical-align:bottom;
+    background:radial-gradient(circle, #e9ffb0 0 12%, #97ce4c 30%, #2f7d1e 55%, transparent 72%), conic-gradient(from 0deg, #b8f36b, #2f7d1e, #e9ffb0, #3c9a26, #b8f36b);
+    box-shadow:0 0 14px #97ce4c, 0 0 30px rgba(151,206,76,.5); animation:spin 2.2s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .spider { position:fixed; top:0; right:22%; z-index:51; width:1px; height:40px; background:rgba(230,230,230,.45); pointer-events:none; animation:drop 11s ease-in-out infinite; }
+  .spider > span { position:absolute; bottom:-14px; left:-11px; font-size:22px; }
+  @keyframes drop { 0%, 100% { height:24px; } 45%, 60% { height:150px; } }
+  #musicBtn.ring { animation:ring .35s ease-in-out infinite alternate; }
+  @keyframes ring { from { transform:rotate(-14deg); } to { transform:rotate(14deg); } }
+  .theme-msg { margin:0 16px 12px; text-align:center; font-size:14px; color:var(--dim); }
+  body.t-xmas .theme-msg { color:#cfe8ff; } body.t-halloween .theme-msg { color:#ffb15c; } body.t-portal .theme-msg { color:#b8f36b; } body.t-kawaii .theme-msg { color:#d63384; }
+  @media (prefers-reduced-motion: reduce) { .flyer, .spider, .garland i, .walkers > span, .walkers b, .portal-ring, #musicBtn.ring { animation:none !important; } .flyer, .spider { display:none; } }
 </style>
 </head>
 <body>
+<div class="garland" id="garland" aria-hidden="true" hidden></div>
+<canvas id="fx" aria-hidden="true" hidden></canvas>
+<div class="flyer" id="flyer" aria-hidden="true" hidden></div>
+<div class="spider" id="spider" aria-hidden="true" hidden><span>🕷️</span></div>
 <header>
-  <h1>Must Monitor</h1>
+  <h1><span class="deco" id="titleDeco"></span>Must Monitor</h1>
   <div class="hdr-right">
     <span id="phone" class="chip" hidden></span>
     <span id="status" class="chip" role="status">…</span>
+    <button class="lang" id="musicBtn" data-i18n-aria="music" hidden></button>
     <button class="lang" id="langBtn" aria-label="Language / Мова">EN</button>
   </div>
 </header>
@@ -108,9 +191,12 @@
   <div class="runtime" id="runtime">–</div>
   <div class="flow" id="flow"></div>
   <div class="gridline" id="gridline"></div>
+  <div class="outline" id="outline"></div>
   <div class="sub" id="socsrc"></div>
   <div class="alert" id="alert"></div>
+  <div class="walkers" id="walkers" aria-hidden="true" hidden></div>
 </section>
+<div class="theme-msg" id="themeMsg" hidden></div>
 
 <section class="grid" id="cards"></section>
 <details class="more">
@@ -121,9 +207,16 @@
 <div class="section-head">
   <h2 data-i18n="history"></h2>
   <div class="tabs" id="tabs" role="group" data-i18n-aria="period">
-    <button data-h="1" aria-pressed="false"></button><button data-h="6" aria-pressed="false"></button><button data-h="24" aria-pressed="false"></button>
+    <button data-h="1" aria-pressed="false"></button><button data-h="6" aria-pressed="false"></button><button data-h="24" aria-pressed="false"></button><button data-h="custom" class="custom" id="customBtn" aria-pressed="false" aria-expanded="false" aria-controls="customRange"></button>
   </div>
 </div>
+<form class="custom-range" id="customRange" hidden>
+  <label for="crVal" data-i18n="crLabel"></label>
+  <input type="number" id="crVal" min="0.5" step="any" inputmode="decimal" required>
+  <select id="crUnit" data-i18n-aria="crUnit"><option value="1" data-i18n="crHours"></option><option value="24" data-i18n="crDays"></option></select>
+  <button type="submit" data-i18n="crShow"></button>
+  <span id="crMax"></span>
+</form>
 
 <section class="stats" id="stats"></section>
 
@@ -132,7 +225,7 @@
     <h2 data-i18n="chPower"></h2>
     <div class="legend">
       <span><i style="background:var(--load)"></i><span data-i18n="load"></span></span>
-      <span style="color:rgba(78,161,255,.7)"><i class="dash"></i><span data-i18n="peak"></span></span>
+      <span style="color:var(--load)"><i class="dash"></i><span data-i18n="peak"></span></span>
       <span><i style="background:var(--pv)"></i>PV</span>
       <span><i style="background:var(--grid)"></i><span data-i18n="fromGrid"></span></span>
       <span><i style="background:var(--bat)"></i><span data-i18n="batteryLegend"></span></span>
@@ -145,7 +238,7 @@
 <section class="chart">
   <div class="chart-head">
     <h2 data-i18n="chSoc"></h2>
-    <div class="legend"><span><i style="background:var(--ok)"></i><span data-i18n="byEnergy"></span></span><span style="color:#8a90a0"><i class="dash"></i><span data-i18n="byVoltage"></span></span></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i><span data-i18n="byEnergy"></span></span><span style="color:var(--dim)"><i class="dash"></i><span data-i18n="byVoltage"></span></span></div>
   </div>
   <canvas id="chSoc" class="short" tabindex="0" data-i18n-aria="chSoc"></canvas>
 </section>
@@ -153,7 +246,7 @@
 <section class="chart">
   <div class="chart-head">
     <h2 data-i18n="chGrid"></h2>
-    <div class="legend"><span><i style="background:var(--grid)"></i><span data-i18n="voltage"></span></span><span><i style="background:rgba(243,18,96,.5)"></i><span data-i18n="noGrid"></span></span></div>
+    <div class="legend"><span><i style="background:var(--grid)"></i><span data-i18n="voltage"></span></span><span><i style="background:var(--bad);opacity:.5"></i><span data-i18n="noGrid"></span></span></div>
   </div>
   <canvas id="chGrid" class="thin" tabindex="0" data-i18n-aria="chGrid"></canvas>
 </section>
@@ -219,6 +312,20 @@
     </div>
 
     <hr>
+    <h3 data-i18n="appearance"></h3>
+    <label for="themeSel" data-i18n="theme"></label>
+    <select id="themeSel">
+      <option value="off" data-i18n="themeOff"></option>
+      <option value="light" data-i18n="themeLight"></option>
+      <option value="auto" data-i18n="themeAuto"></option>
+      <option value="xmas" data-i18n="themeXmas"></option>
+      <option value="halloween" data-i18n="themeHalloween"></option>
+      <option value="kawaii" data-i18n="themeKawaii"></option>
+      <option value="portal" data-i18n="themePortal"></option>
+    </select>
+    <div class="hint" data-i18n="themeHint"></div>
+
+    <hr>
     <h3 data-i18n="backup"></h3>
     <div class="hint" id="backupHint"></div>
     <div class="btns">
@@ -238,7 +345,9 @@
 // ---------- i18n ----------
 const I18N = {
   uk: {
-    details: "Деталі", history: "Історія", period: "Період", h1: "1 год", h6: "6 год", h24: "24 год",
+    details: "Деталі", history: "Історія", period: "Період", h1: "1 год", h6: "6 год", h24: "24 год", hcustom: "Інший…",
+    crLabel: "Показати останні", crUnit: "Одиниці", crHours: "годин", crDays: "днів", crShow: "Показати", crMax: "до {0} (стільки зберігається)",
+    rangeH: "{0} год", rangeD: "{0} дн", runtimeV: " (за напругою ≈ {0})", offPct: "{0}% часу", offPctOf: "{0}% з {1} даних",
     chPower: "Потужність, W", chSoc: "Батарея, %", chGrid: "Мережа, V", outages: "Відключення", settings: "Налаштування",
     load: "Навантаження", peak: "Пік", fromGrid: "З мережі", batteryLegend: "Батарея (+заряд / −розряд)", batteryCharge: "Батарея (+заряд)",
     batteryCurrent: "Струм батареї", byEnergy: "По енергії", byVoltage: "За напругою", voltage: "Напруга", grid: "Мережа", noGrid: "Немає світла",
@@ -248,7 +357,8 @@ const I18N = {
     save: "Зберегти", detect: "Знайти chat id", test: "Тест", battery: "Батарея", capacity: "Ємність, Wh", fullV: "Напруга «повного» заряду, V",
     fullVHint: "Коли батарея ~5 хв тримає цю напругу і майже не бере струм, лічильник заряду скидається на 100%. Має бути трохи нижче напруги float у налаштуваннях інвертора.",
     sign: "Напрям струму батареї", signAuto: "Авто", signPlus: "плюс = заряд", signMinus: "мінус = заряд",
-    socHint: "Заряд «по енергії» рахує енергію, що зайшла в батарею і вийшла з неї. Прогноз автономності лишає запас 10% і рахується від середньої потужності розряду за 10 хв (вона більша за навантаження, бо інвертор теж споживає).",
+    socHint: "Заряд «по енергії» рахує енергію, що зайшла в батарею і вийшла з неї. Прогноз автономності лишає запас 10% і рахується від середньої потужності розряду з початку відключення (перші 10 хв — за останні 10 хв). Розряд більший за навантаження, бо інвертор теж споживає.",
+    outAvg: "З початку відключення: сер. навантаження {0} W", outUsed: "витрачено {0}", runtimeBasisOut: "за середнім розрядом з початку відключення", runtimeBasisWin: "за середнім розрядом за останні 10 хв",
     socReset: "Скинути лічильник заряду…",
     // cards
     c_load: "Навантаження", c_flow: "Батарея, заряд(+)/розряд(−)", c_current: "Струм батареї", c_bv: "Напруга батареї", c_gridV: "Мережа, напруга",
@@ -280,6 +390,12 @@ const I18N = {
     resetConfirm: "Скинути лічильник заряду? Нове значення візьметься з напруги батареї (точне лише в спокої).", resetDone: "Скинуто, нове значення з'явиться за кілька секунд",
     sending: "Надсилаю…", sent: "Надіслано, перевірте Telegram", searching: "Шукаю…", notFound: "Нічого не знайдено. Напишіть боту повідомлення і спробуйте ще раз.",
     found: "Знайдено: {0}. Натисніть «Зберегти».", pickChat: "Оберіть чат:", picked: "Обрано. Натисніть «Зберегти».",
+    appearance: "Оформлення", theme: "Тема", themeOff: "Темна (звичайна)", themeLight: "Світла", themeAuto: "За сезоном: Гелловін 24.10–1.11, Різдво 15.12–15.01", themeXmas: "Різдво й Новий рік 🎄",
+    themeHalloween: "Гелловін 🎃", themeKawaii: "Kawaii, рожева 🎀", themePortal: "Портал, sci-fi 🧪",
+    halloweenMsg: "🎃 Щасливого Гелловіну! Батарея не боїться темряви 🦇", kawaiiMsg: "🎀 Світла, тепла і котиків 💖", portalMsg: "🧪 Енергія з іншого виміру. Портал стабільний 🛸",
+    music: "Зіграти мелодію",
+    themeHint: "Святкові теми: анімація і кнопка з мелодією в шапці (🔔 Jingle Bells, 🎹 Токата Баха, 🎵 Twinkle Twinkle, 🛸 космічна). Зберігається на телефоні — однаково для всіх, хто відкриває дашборд.",
+    xmasMsg: "🎄 З Різдвом і Новим роком! Хай світло буде, а батарея відпочиває ✨",
     backup: "Резервна копія", backupDl: "Завантажити копію", backupRestore: "Відновити з файлу…",
     backupHint: "Копія налаштувань (разом з токеном Telegram), лічильника заряду, історії й відключень автоматично зберігається щогодини в Download/MustMonitor/must-monitor-backup.json на цьому пристрої — ця папка не видаляється разом із застосунком. Файл містить токен бота, не публікуйте його.",
     backupLast: "Остання автокопія: {0}.", backupNone: "Автокопія ще не створювалась (перша — за ~2 хв після запуску).", backupErr: "Помилка автокопії: {0}",
@@ -287,7 +403,9 @@ const I18N = {
     restoring: "Відновлюю…", restored: "Відновлено: {0} записів історії, {1} подій. Налаштування застосовано.", restoreConfirm: "Відновити з файлу {0}? Налаштування буде замінено, історію — доповнено.",
   },
   en: {
-    details: "Details", history: "History", period: "Period", h1: "1 h", h6: "6 h", h24: "24 h",
+    details: "Details", history: "History", period: "Period", h1: "1 h", h6: "6 h", h24: "24 h", hcustom: "Other…",
+    crLabel: "Show the last", crUnit: "Units", crHours: "hours", crDays: "days", crShow: "Show", crMax: "up to {0} (that's what is kept)",
+    rangeH: "{0} h", rangeD: "{0} d", runtimeV: " (by voltage ≈ {0})", offPct: "{0}% of the time", offPctOf: "{0}% of {1} with data",
     chPower: "Power, W", chSoc: "Battery, %", chGrid: "Grid, V", outages: "Outages", settings: "Settings",
     load: "Load", peak: "Peak", fromGrid: "From grid", batteryLegend: "Battery (+charge / −discharge)", batteryCharge: "Battery (+charge)",
     batteryCurrent: "Battery current", byEnergy: "By energy", byVoltage: "By voltage", voltage: "Voltage", grid: "Grid", noGrid: "Grid off",
@@ -297,7 +415,8 @@ const I18N = {
     save: "Save", detect: "Find chat id", test: "Test", battery: "Battery", capacity: "Capacity, Wh", fullV: "“Full” charge voltage, V",
     fullVHint: "When the battery holds this voltage for ~5 min with almost no current, the charge counter is reset to 100%. Set it a bit below the float voltage in your inverter settings.",
     sign: "Battery current direction", signAuto: "Auto", signPlus: "plus = charging", signMinus: "minus = charging",
-    socHint: "Charge “by energy” counts the energy going into and out of the battery. The runtime estimate keeps a 10% reserve and uses the average discharge power over 10 min (higher than the load, because the inverter consumes power too).",
+    socHint: "Charge “by energy” counts the energy going into and out of the battery. The runtime estimate keeps a 10% reserve and uses the average discharge power since the outage began (for the first 10 min: over the last 10 min). Discharge is higher than the load, because the inverter consumes power too.",
+    outAvg: "Since the outage began: avg load {0} W", outUsed: "used {0}", runtimeBasisOut: "by average discharge since the outage began", runtimeBasisWin: "by average discharge over the last 10 min",
     socReset: "Reset charge counter…",
     c_load: "Load", c_flow: "Battery, charge(+)/discharge(−)", c_current: "Battery current", c_bv: "Battery voltage", c_gridV: "Grid voltage",
     c_gridImp: "Taken from grid", c_pv: "PV power", c_loadPct: "Load", c_pvV: "PV voltage", c_pvA: "PV charge current",
@@ -326,6 +445,12 @@ const I18N = {
     resetConfirm: "Reset the charge counter? The new value will be taken from the battery voltage (accurate only at rest).", resetDone: "Reset; the new value will appear in a few seconds",
     sending: "Sending…", sent: "Sent, check Telegram", searching: "Searching…", notFound: "Nothing found. Send the bot a message and try again.",
     found: "Found: {0}. Press “Save”.", pickChat: "Pick a chat:", picked: "Selected. Press “Save”.",
+    appearance: "Appearance", theme: "Theme", themeOff: "Dark (normal)", themeLight: "Light", themeAuto: "By season: Halloween Oct 24–Nov 1, Christmas Dec 15–Jan 15", themeXmas: "Christmas & New Year 🎄",
+    themeHalloween: "Halloween 🎃", themeKawaii: "Kawaii, pink 🎀", themePortal: "Portal, sci-fi 🧪",
+    halloweenMsg: "🎃 Happy Halloween! The battery isn't afraid of the dark 🦇", kawaiiMsg: "🎀 Light, warmth and kittens 💖", portalMsg: "🧪 Energy from another dimension. The portal is stable 🛸",
+    music: "Play a tune",
+    themeHint: "Festive themes add animation and a tune button in the header (🔔 Jingle Bells, 🎹 Bach's Toccata, 🎵 Twinkle Twinkle, 🛸 a space tune). Saved on the phone, so it is the same for everyone opening the dashboard.",
+    xmasMsg: "🎄 Merry Christmas and Happy New Year! May the lights stay on and the battery rest ✨",
     backup: "Backup", backupDl: "Download backup", backupRestore: "Restore from file…",
     backupHint: "A copy of the settings (including the Telegram token), charge counter, history and outages is saved automatically every hour to Download/MustMonitor/must-monitor-backup.json on this device — that folder is not deleted when the app is uninstalled. The file contains the bot token, don't share it.",
     backupLast: "Last auto backup: {0}.", backupNone: "No auto backup yet (the first one is ~2 min after start).", backupErr: "Auto backup error: {0}",
@@ -345,6 +470,7 @@ function applyStatic() {
   document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   for (const b of $("tabs").children) b.textContent = t("h" + b.dataset.h);
+  renderRangeTabs();
   $("langBtn").textContent = LANG === "uk" ? "EN" : "УКР";
   $("cards").innerHTML = cardsHtml(CARDS);
   $("cards2").innerHTML = cardsHtml(CARDS2);
@@ -393,7 +519,7 @@ const nowMs = () => Date.now() + srvOffset;
 
 async function fetchJson(url, opts = {}) {
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 6000);
+  const timer = setTimeout(() => ctl.abort(), opts.timeout || 6000);
   try {
     const r = await fetch(url, { cache: "no-store", ...opts, signal: ctl.signal });
     const j = await r.json().catch(() => ({}));
@@ -454,6 +580,7 @@ async function refresh() {
     const s = await fetchJson("/api/state");
     if (num(s.now)) srvOffset = s.now - Date.now();
     LIVE = s; lastFetchOk = Date.now();
+    if (s.theme && s.theme !== store.get("theme")) { store.set("theme", s.theme); applyTheme(); }
     renderLive();
   } catch (e) { /* the status ticker shows the age */ }
   renderStatus();
@@ -474,7 +601,16 @@ function renderLive() {
 
   const rt = v.must_battery_runtime_seconds, ttf = v.must_battery_time_to_full_seconds;
   const gridOn = s.gridOn != null ? s.gridOn : (v.must_grid_voltage_volts || 0) > 150;
-  $("runtime").textContent = num(rt) && rt > 0 ? t("runtime", fmtDur(rt / 3600)) : num(ttf) && ttf > 0 ? t("ttf", fmtDur(ttf / 3600)) : gridOn ? t("onGrid") : "";
+  const rtV = v.must_battery_runtime_voltage_seconds;
+  // second opinion by voltage, only when the main estimate is energy-based (otherwise it is the same number)
+  const rtVtxt = s.socSource === "energy" && num(rtV) && rtV > 0 ? t("runtimeV", fmtDur(rtV / 3600)) : "";
+  $("runtime").textContent = num(rt) && rt > 0 ? t("runtime", fmtDur(rt / 3600)) + rtVtxt : num(ttf) && ttf > 0 ? t("ttf", fmtDur(ttf / 3600)) : gridOn ? t("onGrid") : "";
+
+  $("runtime").title = num(rt) && rt > 0 ? t(v.must_battery_runtime_basis === 1 ? "runtimeBasisOut" : "runtimeBasisWin") : "";
+  // averages since the grid went off (server-side, survives app restarts)
+  const oa = v.must_outage_load_avg_watts, ou = v.must_outage_soc_used_percent, oe = v.must_outage_energy_wh;
+  const used = [num(ou) && ou >= 0.5 ? Math.round(ou) + "%" : "", num(oe) && oe >= 10 ? (oe / 1000).toFixed(2) + " kWh" : ""].filter(Boolean).join(", ");
+  $("outline").textContent = !gridOn && num(oa) ? t("outAvg", Math.round(oa)) + (used ? " · " + t("outUsed", used) : "") : "";
 
   const gl = $("gridline");
   if (s.gridOn == null || !s.gridSince) { gl.textContent = ""; gl.className = "gridline"; }
@@ -522,17 +658,73 @@ function renderLive() {
 }
 
 // ---------- history ----------
+const PRESETS = [1, 6, 24];
+let RETENTION_H = 7 * 24;   // updated from /api/history
+const MIN_RANGE_H = 0.5;
 let RANGE_H = +(store.get("rangeH") || 24);
-if (![1, 6, 24].includes(RANGE_H)) RANGE_H = 24;
+if (!(RANGE_H >= MIN_RANGE_H && RANGE_H <= RETENTION_H)) RANGE_H = 24;
 let HIST = null, EVENTS = null, CHARTS = [], hoverT = null, drawQueued = false;
 
+const fmtRange = h => h >= 24 && h % 24 === 0 ? t("rangeD", h / 24) : t("rangeH", +h.toFixed(1));
+function renderRangeTabs() {
+  const custom = !PRESETS.includes(RANGE_H);
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed", String(b.dataset.h === "custom" ? custom : +b.dataset.h === RANGE_H));
+  $("customBtn").textContent = custom ? fmtRange(RANGE_H) : t("hcustom");
+  $("crMax").textContent = t("crMax", fmtRange(RETENTION_H));
+  $("crVal").max = $("crUnit").value === "24" ? RETENTION_H / 24 : RETENTION_H;
+}
 function setRange(h) {
-  RANGE_H = h; store.set("rangeH", h);
-  for (const b of $("tabs").children) b.setAttribute("aria-pressed", String(+b.dataset.h === h));
+  RANGE_H = Math.max(MIN_RANGE_H, Math.min(RETENTION_H, h)); store.set("rangeH", RANGE_H);
+  renderRangeTabs();
   hoverT = null;
   renderHistory();
 }
-$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setRange(+b.dataset.h); });
+function toggleCustom(show) {
+  const f = $("customRange");
+  f.hidden = !show; $("customBtn").setAttribute("aria-expanded", String(show));
+  if (!show) return;
+  const days = RANGE_H >= 24 && RANGE_H % 24 === 0;
+  $("crUnit").value = days ? "24" : "1";
+  $("crVal").value = days ? RANGE_H / 24 : RANGE_H;
+  renderRangeTabs();
+  $("crVal").focus(); $("crVal").select();
+}
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.h === "custom") { toggleCustom($("customRange").hidden); return; }
+  toggleCustom(false);
+  setRange(+b.dataset.h);
+});
+$("crUnit").onchange = renderRangeTabs;
+$("customRange").addEventListener("submit", e => {
+  e.preventDefault();
+  const h = parseFloat(String($("crVal").value).replace(",", ".")) * +$("crUnit").value;
+  if (!(h > 0)) { $("crVal").focus(); return; }
+  setRange(h);
+  toggleCustom(false);
+});
+
+// Long periods: average rows into buckets so the chart has ~one point per pixel (peak and flags take the max).
+function downsample(rows, bucketS, maxCols) {
+  if (bucketS <= 30 || rows.length < 2) return rows;
+  const out = []; let key = null, acc = null, cnt = null, last = 0;
+  const flush = () => {
+    if (!acc) return;
+    out.push(acc.map((x, j) => j === 0 ? last : maxCols.includes(j) ? x : cnt[j] ? x / cnt[j] : null));
+  };
+  for (const r of rows) {
+    const k = Math.floor(r[0] / bucketS);
+    if (k !== key) { flush(); key = k; acc = r.map((x, j) => j === 0 ? 0 : maxCols.includes(j) ? (num(x) ? x : null) : 0); cnt = r.map(() => 0); }
+    for (let j = 1; j < r.length; j++) {
+      const x = r[j]; if (!num(x)) continue;
+      if (maxCols.includes(j)) acc[j] = acc[j] == null ? x : Math.max(acc[j], x);
+      else { acc[j] += x; cnt[j]++; }
+    }
+    last = r[0];
+  }
+  flush();
+  return out;
+}
 
 function niceTicks(lo, hi, n) {
   const raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -542,12 +734,12 @@ function niceTicks(lo, hi, n) {
   return out;
 }
 
-function nearest(rows, ts) {
+function nearest(rows, ts, gap = GAP_S) {
   let a = 0, b = rows.length - 1;
   if (b < 0) return null;
   while (b - a > 1) { const m = (a + b) >> 1; if (rows[m][0] < ts) a = m; else b = m; }
   const r = Math.abs(rows[a][0] - ts) <= Math.abs(rows[b][0] - ts) ? rows[a] : rows[b];
-  return Math.abs(r[0] - ts) <= GAP_S ? r : null;
+  return Math.abs(r[0] - ts) <= gap ? r : null;
 }
 
 // Robust range: short spikes (kettle, switchover) must not flatten everything else.
@@ -561,7 +753,25 @@ function robustRange(vals) {
 }
 
 const L = 40, R = 8, T = 8, B = 20;
+// Chart colours come from the theme's CSS variables; series name a variable ("load") or give a literal colour.
+let CHART_COLORS = null;
+function chartColors() {
+  if (CHART_COLORS) return CHART_COLORS;
+  const cs = getComputedStyle(document.body), v = k => cs.getPropertyValue(k).trim();
+  const out = {};
+  for (const k of ["text", "strong", "grid", "zero", "cross", "tip", "tipline", "hole", "hatch", "shade"]) out[k] = v("--c-" + k);
+  for (const k of ["dim", "load", "pv", "bat", "ok", "fg"]) out[k] = v("--" + k);
+  out.gridV = v("--grid");
+  return CHART_COLORS = out;
+}
+function withAlpha(c, a) {
+  if (a == null) return c;
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
+  return m ? `rgba(${parseInt(m[1], 16)},${parseInt(m[2], 16)},${parseInt(m[3], 16)},${a})` : c;
+}
+const kfmt = v => Math.abs(v) >= 1000 ? +(v / 1000).toFixed(Math.abs(v) >= 10000 ? 0 : 1) + "k" : String(Math.round(v));
 function draw(c) {
+  const C = chartColors(), sc = (s, a) => withAlpha(C[s.color] || s.color, a != null ? a : s.alpha);
   const el = c.el, dpr = window.devicePixelRatio || 1;
   const W = el.clientWidth, H = el.clientHeight;
   if (!W) return;
@@ -572,7 +782,7 @@ function draw(c) {
   const { rows, t0, t1, series, opt } = c;
 
   if (rows.length < 2) {
-    ctx.fillStyle = "#8a90a0"; ctx.font = "14px system-ui";
+    ctx.fillStyle = C.dim; ctx.font = "14px system-ui";
     ctx.fillText(HIST && HIST.rows.length ? t("noDataPeriod") : t("collecting"), 10, 30);
     return;
   }
@@ -593,38 +803,56 @@ function draw(c) {
   if (hi - lo < (opt.minSpan || 1)) { const m = (hi + lo) / 2, h = (opt.minSpan || 1) / 2; lo = m - h; hi = m + h; }
   const ticks = niceTicks(lo, hi, 4);
   lo = ticks[0]; hi = ticks[ticks.length - 1];
+  // Spikes beyond the robust range get a compressed band at the top / bottom instead of being cut off:
+  // the main scale stays detailed and the spike is still drawn to its real height.
+  let dLo = Infinity, dHi = -Infinity;
+  if (opt.robust) for (const r of rows) for (const s of series) if (!s.hidden && s.i >= 0 && num(r[s.i])) { dLo = Math.min(dLo, r[s.i]); dHi = Math.max(dHi, r[s.i]); }
+  const topB = dHi > hi ? Math.round(ph * 0.2) : 0, botB = dLo < lo ? Math.round(ph * 0.2) : 0;
+  const mainH = ph - topB - botB;
   const X = ts => L + (ts - t0) / (t1 - t0) * pw;
-  const Y = y => T + ph - (y - lo) / (hi - lo) * ph;
+  const Y = y => y > hi && topB ? T + topB * (1 - (y - hi) / (dHi - hi))
+    : y < lo && botB ? T + topB + mainH + botB * (lo - y) / (lo - dLo)
+    : T + topB + mainH - (y - lo) / (hi - lo) * mainH;
 
-  ctx.fillStyle = "rgba(243,18,96,.13)";
+  ctx.fillStyle = C.shade;
   for (const [a, b] of opt.shade || []) ctx.fillRect(X(a), T, Math.max(1, X(b) - X(a)), ph);
   // holes in the data: monitoring was off, nothing is known about that time (drawn over outage shading)
   for (const [a, b] of c.holes || []) {
     const xa = X(a), xb = X(b);
-    ctx.fillStyle = "rgba(15,17,21,.75)"; ctx.fillRect(xa, T, xb - xa, ph);
-    ctx.strokeStyle = "rgba(138,144,160,.18)"; ctx.lineWidth = 1;
+    ctx.fillStyle = C.hole; ctx.fillRect(xa, T, xb - xa, ph);
+    ctx.strokeStyle = C.hatch; ctx.lineWidth = 1;
     ctx.save(); ctx.beginPath(); ctx.rect(xa, T, xb - xa, ph); ctx.clip();
     for (let x = xa - ph; x < xb; x += 10) { ctx.beginPath(); ctx.moveTo(x, T + ph); ctx.lineTo(x + ph, T); ctx.stroke(); }
     ctx.restore();
-    if (xb - xa > 70) { ctx.fillStyle = "#8a90a0"; ctx.font = "12px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t("noData"), (xa + xb) / 2, T + ph / 2); }
+    if (xb - xa > 70) { ctx.fillStyle = C.dim; ctx.font = "12px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t("noData"), (xa + xb) / 2, T + ph / 2); }
   }
 
   ctx.font = "12px system-ui"; ctx.textBaseline = "middle"; ctx.textAlign = "right";
   for (const v of ticks) {
-    ctx.strokeStyle = v === 0 ? "#3a404d" : "#22262e"; ctx.lineWidth = 1;
+    ctx.strokeStyle = v === 0 ? C.zero : C.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(L, Math.round(Y(v)) + .5); ctx.lineTo(W - R, Math.round(Y(v)) + .5); ctx.stroke();
-    ctx.fillStyle = "#9aa0b0"; ctx.fillText(Math.abs(v) >= 1000 ? (v / 1000) + "k" : v, L - 6, Y(v));
+    ctx.fillStyle = C.text; ctx.fillText(Math.abs(v) >= 1000 ? (v / 1000) + "k" : v, L - 6, Y(v));
+  }
+  // compressed bands: tinted, dashed edge, labelled with the extreme value
+  for (const [on, y0, h, edge, val] of [[topB, T, topB, T + topB, dHi], [botB, T + topB + mainH, botB, T + topB + mainH, dLo]]) {
+    if (!on) continue;
+    ctx.fillStyle = withAlpha(C.grid, null); ctx.globalAlpha = 0.45; ctx.fillRect(L, y0, pw, h); ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.zero; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(L, Math.round(edge) + .5); ctx.lineTo(W - R, Math.round(edge) + .5); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.text; ctx.textBaseline = val === dHi ? "top" : "bottom";
+    ctx.fillText(kfmt(val), L - 6, val === dHi ? T : T + ph);
+    ctx.textBaseline = "middle";
   }
 
   // x ticks on local time boundaries; midnight gets the day name
-  const step = RANGE_H <= 1 ? 600 : RANGE_H <= 6 ? 3600 : 3 * 3600;
+  const step = [600, 1800, 3600, 7200, 10800, 21600, 43200, 86400, 172800].find(st => (t1 - t0) / st <= 8) || 172800;
   const off = new Date().getTimezoneOffset() * 60;
   ctx.textAlign = "center"; ctx.textBaseline = "top";
   for (let ts = Math.ceil((t0 - off) / step) * step + off; ts <= t1; ts += step) {
     const x = X(ts);
     if (x < L + 14 || x > W - R - 14) continue;
     const d = new Date(ts * 1000), midnight = d.getHours() === 0 && d.getMinutes() === 0;
-    ctx.fillStyle = midnight ? "#e6e8ee" : "#9aa0b0";
+    ctx.fillStyle = midnight ? C.strong : C.text;
     ctx.fillText(midnight ? dayName(d) : hm(ts), x, T + ph + 5);
   }
 
@@ -635,7 +863,7 @@ function draw(c) {
     const segs = []; let cur = null, prevT = -Infinity;
     for (const r of rows) {
       const y = r[s.i];
-      if (!num(y) || r[0] - prevT > GAP_S) { if (cur && cur.length) segs.push(cur); cur = num(y) ? [] : null; }
+      if (!num(y) || r[0] - prevT > (c.gap || GAP_S)) { if (cur && cur.length) segs.push(cur); cur = num(y) ? [] : null; }
       if (num(y)) { if (!cur) cur = []; cur.push([X(r[0]), Y(y)]); }
       prevT = num(y) ? r[0] : -Infinity;
     }
@@ -647,34 +875,34 @@ function draw(c) {
         ctx.beginPath(); ctx.moveTo(seg[0][0], base);
         for (const [x, y] of seg) ctx.lineTo(x, y);
         ctx.lineTo(seg[seg.length - 1][0], base); ctx.closePath();
-        ctx.fillStyle = s.fill; ctx.fill();
+        ctx.fillStyle = sc(s, s.fill); ctx.fill();
       }
       ctx.beginPath();
       seg.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-      ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 1.6; ctx.lineJoin = "round"; ctx.stroke();
+      ctx.strokeStyle = sc(s); ctx.lineWidth = s.width || 1.6; ctx.lineJoin = "round"; ctx.stroke();
     }
   }
   ctx.setLineDash([]);
   ctx.restore();
 
   if (hoverT == null || hoverT < t0 || hoverT > t1) return;
-  const r = nearest(rows, hoverT);
+  const r = nearest(rows, hoverT, c.gap || GAP_S);
   if (!r) return;
   const x = X(r[0]);
-  ctx.strokeStyle = "#5a6070"; ctx.lineWidth = 1;
+  ctx.strokeStyle = C.cross; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, T); ctx.lineTo(Math.round(x) + .5, T + ph); ctx.stroke();
-  const lines = [[RANGE_H >= 24 ? dayHm(r[0]) : hm(r[0]), "#e6e8ee"]];
+  const lines = [[RANGE_H >= 24 ? dayHm(r[0]) : hm(r[0]), C.strong]];
   for (const s of series) {
     if (s.i < 0) continue;
-    if (!num(r[s.i])) { if (s.naLabel && r[s.naFlag] === 1) lines.push([t(s.label) + ": " + t(s.naLabel), "#8a90a0"]); continue; }
-    if (!s.hidden) { ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(x, Math.max(T, Math.min(T + ph, Y(r[s.i]))), 3, 0, 7); ctx.fill(); }
-    lines.push([t(s.label) + ": " + r[s.i].toFixed(s.dec || 0) + " " + s.unit, s.hidden ? "#9aa0b0" : s.color]);
+    if (!num(r[s.i])) { if (s.naLabel && r[s.naFlag] === 1) lines.push([t(s.label) + ": " + t(s.naLabel), C.dim]); continue; }
+    if (!s.hidden) { ctx.fillStyle = sc(s, 1); ctx.beginPath(); ctx.arc(x, Math.max(T, Math.min(T + ph, Y(r[s.i]))), 3, 0, 7); ctx.fill(); }
+    lines.push([t(s.label) + ": " + r[s.i].toFixed(s.dec || 0) + " " + s.unit, s.hidden ? C.text : sc(s, 1)]);
   }
   ctx.font = "12px system-ui"; ctx.textAlign = "left"; ctx.textBaseline = "top";
   const bw = Math.max(...lines.map(([s]) => ctx.measureText(s).width)) + 16, bh = lines.length * 16 + 10;
   let bx = x + 10; if (bx + bw > W - R) bx = Math.max(0, x - 10 - bw);
   const by = T + 4;
-  ctx.fillStyle = "rgba(15,17,21,.94)"; ctx.strokeStyle = "#2f3440";
+  ctx.fillStyle = C.tip; ctx.strokeStyle = C.tipline;
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 6) : ctx.rect(bx, by, bw, bh); ctx.fill(); ctx.stroke();
   lines.forEach(([s, col], k) => { ctx.fillStyle = col; ctx.fillText(s, bx + 8, by + 6 + k * 16); });
 }
@@ -734,7 +962,7 @@ function renderOutages() {
   if (!EVENTS) return;
   const holes = HIST ? dataHoles(HIST.rows) : [];
   const now = nowMs() / 1000, t0 = now - RANGE_H * 3600;
-  const list = outageIntervals(now).filter(([a, b]) => b > t0).reverse().slice(0, 15);
+  const list = outageIntervals(now).filter(([a, b]) => b > t0).reverse().slice(0, 60);
   $("outages").innerHTML = list.length ? list.map(([a, b]) => {
     const ongoing = EVENTS.gridOn === false && b === now;
     const from = isFinite(a) ? dayHm(a) : "?";
@@ -768,6 +996,14 @@ function renderHistory() {
   const holes = dataHoles(rows);
   const overlap = (a, b) => holes.reduce((s, [ha, hb]) => s + Math.max(0, Math.min(b, hb) - Math.max(a, ha)), 0);
   const offS = shade.reduce((s, [a, b]) => s + (b - a) - overlap(a, b), 0);
+  // Share of time without grid, over the part of the period we know about: from the first history row
+  // (if the app started later than the period begins), excluding monitoring holes.
+  const tk = HIST.rows.length ? Math.max(t0, HIST.rows[0][0]) : t1;
+  const knownS = (t1 - tk) - overlap(tk, t1);
+  const offK = shade.reduce((s, [a, b]) => { const x = Math.max(a, tk); return b > x ? s + (b - x) - overlap(x, b) : s; }, 0);
+  const pct = knownS > 60 ? Math.min(100, offK / knownS * 100) : null;
+  const pctTxt = pct == null ? "" : (pct > 0 && pct < 1 ? "<1" : String(Math.round(pct)));
+  const offSub = pct == null ? "" : knownS < RANGE_H * 3600 * 0.95 ? t("offPctOf", pctTxt, fmtDur(knownS / 3600)) : t("offPct", pctTxt);
   const covNote = covS && covS < RANGE_H * 3600 * 0.95 ? t("measured", fmtDur(covS / 3600)) : "";
   const stats = [
     [t("sAvgLoad"), covS ? Math.round(wh / (covS / 3600)) + " W" : "–", covNote],
@@ -775,28 +1011,32 @@ function renderHistory() {
     [t("sUsed"), covS ? (wh / 1000).toFixed(2) + " kWh" : "–", covNote],
     ["PV", pvS && pvWh > 0 ? (pvWh / 1000).toFixed(2) + " kWh" : "–", ""],
     [t("sOutages"), String(shade.length), ""],
-    [t("sOff"), offS ? fmtDur(offS / 3600) : "0 " + t("min"), ""],
+    [t("sOff"), offS ? fmtDur(offS / 3600) : "0 " + t("min"), offSub],
   ];
   $("stats").innerHTML = stats.map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
 
   const iUnm = ix("must_load_power_unmeasured");
+  // up to 24 h the raw 30 s rows are drawn as before; longer periods get ~1000 points
+  const bucketS = RANGE_H > 24 ? Math.max(60, Math.round(RANGE_H * 3600 / 1000 / 60) * 60) : 30;
+  const crows = downsample(rows, bucketS, [iM, iUnm].filter(j => j >= 0));
+  const gap = GAP_S + (bucketS > 30 ? bucketS : 0);
   // series labels are i18n keys, translated when drawn
   CHARTS = [
-    { el: $("chPower"), rows, t0, t1, holes, opt: { zero: true, minSpan: 100, robust: true, shade }, series: [
-      { i: iM, color: "rgba(78,161,255,.55)", label: "peak", unit: "W", width: 1, dash: [4, 3], scale: false, hidden: RANGE_H >= 24 },
-      { i: iL, color: "#4ea1ff", fill: "rgba(78,161,255,.12)", label: "load", unit: "W", naLabel: "unmeasuredTip", naFlag: iUnm },
-      { i: iP, color: "#f5c542", label: "PV", unit: "W" },
-      { i: ix("must_grid_import_watts"), color: "#2dd4bf", label: "fromGrid", unit: "W", width: 1.2 },
-      { i: ix("must_battery_charge_power_watts"), color: "#b57cff", label: "batteryCharge", unit: "W" },
-      { i: ix("must_battery_charge_current_amps"), color: "#b57cff", label: "batteryCurrent", unit: "A", dec: 1, hidden: true },
+    { el: $("chPower"), rows: crows, gap, t0, t1, holes, opt: { zero: true, minSpan: 100, robust: true, shade }, series: [
+      { i: iM, color: "load", alpha: 0.55, label: "peak", unit: "W", width: 1, dash: [4, 3], scale: false, hidden: RANGE_H >= 24 },
+      { i: iL, color: "load", fill: 0.12, label: "load", unit: "W", naLabel: "unmeasuredTip", naFlag: iUnm },
+      { i: iP, color: "pv", label: "PV", unit: "W" },
+      { i: ix("must_grid_import_watts"), color: "gridV", label: "fromGrid", unit: "W", width: 1.2 },
+      { i: ix("must_battery_charge_power_watts"), color: "bat", label: "batteryCharge", unit: "W" },
+      { i: ix("must_battery_charge_current_amps"), color: "bat", label: "batteryCurrent", unit: "A", dec: 1, hidden: true },
     ] },
-    { el: $("chSoc"), rows, t0, t1, holes, opt: { min: 0, max: 100, shade }, series: [
-      { i: ix("must_battery_soc_estimate_percent"), color: "rgba(138,144,160,.8)", label: "byVoltage", unit: "%", width: 1, dash: [4, 3] },
-      { i: ix("must_battery_soc_energy_percent"), color: "#3ecf8e", fill: "rgba(62,207,142,.10)", label: "byEnergy", unit: "%" },
-      { i: ix("must_battery_voltage_volts"), color: "#3ecf8e", label: "voltage", unit: "V", dec: 1, hidden: true },
+    { el: $("chSoc"), rows: crows, gap, t0, t1, holes, opt: { min: 0, max: 100, shade }, series: [
+      { i: ix("must_battery_soc_estimate_percent"), color: "dim", alpha: 0.85, label: "byVoltage", unit: "%", width: 1, dash: [4, 3] },
+      { i: ix("must_battery_soc_energy_percent"), color: "ok", fill: 0.10, label: "byEnergy", unit: "%" },
+      { i: ix("must_battery_voltage_volts"), color: "ok", label: "voltage", unit: "V", dec: 1, hidden: true },
     ] },
-    { el: $("chGrid"), rows, t0, t1, holes, opt: { zero: true, minSpan: 50, shade }, series: [
-      { i: ix("must_grid_voltage_volts"), color: "#2dd4bf", label: "grid", unit: "V" },
+    { el: $("chGrid"), rows: crows, gap, t0, t1, holes, opt: { zero: true, minSpan: 50, shade }, series: [
+      { i: ix("must_grid_voltage_volts"), color: "gridV", label: "grid", unit: "V" },
     ] },
   ];
   redraw();
@@ -807,7 +1047,7 @@ function renderHistory() {
 async function loadHistory() {
   try {
     const last = HIST && HIST.rows.length ? HIST.rows[HIST.rows.length - 1][0] : 0;
-    const [h, e] = await Promise.all([fetchJson("/api/history" + (last ? "?since=" + last : "")), fetchJson("/api/events")]);
+    const [h, e] = await Promise.all([fetchJson("/api/history" + (last ? "?since=" + last : ""), { timeout: last ? 6000 : 30000 }), fetchJson("/api/events")]);
     if (!HIST || !last || h.keys.join() !== HIST.keys.join()) HIST = h;
     else {
       HIST.rows.push(...h.rows);
@@ -815,6 +1055,10 @@ async function loadHistory() {
       while (HIST.rows.length && HIST.rows[0][0] < cutoff) HIST.rows.shift();
     }
     EVENTS = e;
+    if (h.retentionSeconds) {
+      const r = h.retentionSeconds / 3600;
+      if (r !== RETENTION_H) { RETENTION_H = r; renderRangeTabs(); }
+    }
     $("histMsg").textContent = "";
     renderHistory();
   } catch (e) {
@@ -919,8 +1163,212 @@ $("restoreFile").onchange = async e => {
 };
 $("langBtn").onclick = () => setLang(LANG === "uk" ? "en" : "uk");
 
+// ---------- themes ----------
+// Palettes are CSS (body.t-<name>); this adds the moving parts. Charts read their colours from CSS variables.
+const THEMES = {
+  off: {},
+  light: { meta: "#f4f5f8" },
+  xmas: { title: "🎄", fx: "snow", garland: true, msg: "xmasMsg", music: "jingle", icon: "🔔",
+          flyer: '<span>🦌</span><span>🦌</span><span>🦌</span><span class="santa">🎅</span><span>🛷</span>',
+          walkers: ["🐧", "🐧", "🐧", "🐧"], corner: "🎁⛄" },
+  halloween: { title: "🎃", fx: "leaves", garland: true, spider: true, msg: "halloweenMsg", music: "toccata", icon: "🎹",
+               flyer: "<span>🦇</span><span>🦇</span><span>🦇</span>", walkers: ["🎃", "👻", "🎃", "🐈‍⬛"], corner: "🕸️🍬" },
+  kawaii: { title: "🎀", fx: "hearts", msg: "kawaiiMsg", music: "twinkle", icon: "🎵", meta: "#fff0f6",
+            flyer: "<span>🦋</span>", walkers: ["🐱", "🐰", "🐥", "🐱"], corner: "🌸🍓" },
+  portal: { title: "🧪", fx: "bubbles", msg: "portalMsg", music: "space", icon: "🛸",
+            flyer: "<span>🛸</span>", walkers: ["👽", "🤖", "👽"], corner: '<span class="portal-ring"></span>' },
+};
+const FX = {
+  snow:    { per: 9000,  max: 110, dir: 1 },
+  leaves:  { per: 45000, max: 22,  dir: 1,  emoji: ["🍂", "🍁", "🍂", "🦇"], size: [14, 24], spin: true },
+  hearts:  { per: 40000, max: 24,  dir: -1, emoji: ["💗", "🌸", "💖", "✨"], size: [12, 22] },
+  bubbles: { per: 26000, max: 40,  dir: -1, bubble: true },
+};
+const TH = { name: null, raf: 0, parts: [], W: 0, H: 0, stop: null, sprites: {} };
+const inSeason = (d, m1, d1, m2, d2) => { const k = d.getMonth() * 100 + d.getDate(), a = m1 * 100 + d1, b = m2 * 100 + d2; return a <= b ? k >= a && k <= b : k >= a || k <= b; };
+const reducedMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function themeName() {
+  let v = store.get("theme") || "off";
+  if (v === "auto") {
+    const d = new Date(nowMs());
+    v = inSeason(d, 11, 15, 0, 15) ? "xmas" : inSeason(d, 9, 24, 10, 1) ? "halloween" : "off";
+  }
+  return THEMES[v] ? v : "off";
+}
+function applyTheme() {
+  $("themeSel").value = store.get("theme") || "off";
+  const name = themeName();
+  if (name === TH.name) return;
+  if (TH.stop) TH.stop();
+  cancelAnimationFrame(TH.raf); TH.raf = 0;
+  TH.name = name;
+  const th = THEMES[name], fancy = !!th.flyer;
+  document.body.className = document.body.className.replace(/\bt-\S+|\bfancy\b/g, "").trim() + " t-" + name + (fancy ? " fancy" : "");
+  document.querySelector('meta[name="theme-color"]').content = th.meta || "#0f1115";
+  $("titleDeco").textContent = th.title ? th.title + " " : "";
+  $("garland").hidden = !th.garland;
+  if (th.garland) $("garland").innerHTML = "<i></i>".repeat(Math.max(12, Math.round(innerWidth / 26)));
+  $("spider").hidden = !th.spider;
+  $("flyer").hidden = !th.flyer; $("flyer").innerHTML = th.flyer || "";
+  $("walkers").hidden = !th.walkers;
+  $("walkers").innerHTML = (th.walkers || []).map(e => `<span><b>${e}</b></span>`).join("") + (th.corner ? `<span class="corner">${th.corner}</span>` : "");
+  $("themeMsg").hidden = !th.msg; $("themeMsg").textContent = th.msg ? t(th.msg) : "";
+  $("musicBtn").hidden = !th.music; $("musicBtn").textContent = th.icon || "";
+  $("fx").hidden = !th.fx || reducedMotion();
+  if (th.fx && !reducedMotion()) startFx(FX[th.fx]);
+  CHART_COLORS = null; redraw();
+}
+function sprite(e, px) {   // emoji pre-rendered once: drawing text every frame is slow on old phones
+  const k = e + px;
+  if (!TH.sprites[k]) {
+    const c = document.createElement("canvas"), d = Math.min(2, window.devicePixelRatio || 1);
+    c.width = c.height = Math.ceil(px * 1.4 * d);
+    const x = c.getContext("2d"); x.scale(d, d); x.font = px + "px system-ui"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(e, px * 0.7, px * 0.75);
+    TH.sprites[k] = c;
+  }
+  return TH.sprites[k];
+}
+function fxResize(cfg) {
+  const c = $("fx"), d = Math.min(2, window.devicePixelRatio || 1);
+  TH.W = innerWidth; TH.H = innerHeight;
+  c.width = TH.W * d; c.height = TH.H * d;
+  c.getContext("2d").setTransform(d, 0, 0, d, 0, 0);
+  const n = Math.round(Math.min(cfg.max, Math.max(cfg.emoji ? 6 : 25, TH.W * TH.H / cfg.per)));
+  while (TH.parts.length < n) TH.parts.push(particle(cfg, true));
+  TH.parts.length = n;
+}
+function particle(cfg, anywhere) {
+  const p = { x: Math.random() * TH.W, r: 0.8 + Math.random() * 2.6, vy: 0.35 + Math.random() * 0.9, vx: (Math.random() - 0.5) * 0.3,
+              ph: Math.random() * 6.3, rot: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.04 };
+  p.y = anywhere ? Math.random() * TH.H : cfg.dir > 0 ? -20 : TH.H + 20;
+  if (cfg.emoji) { p.e = cfg.emoji[Math.floor(Math.random() * cfg.emoji.length)]; p.px = Math.round(cfg.size[0] + Math.random() * (cfg.size[1] - cfg.size[0])); }
+  if (cfg.bubble) p.r = 2 + Math.random() * 6;
+  return p;
+}
+function startFx(cfg) {
+  TH.parts = [];
+  fxResize(cfg);
+  TH.cfg = cfg;
+  const ctx = $("fx").getContext("2d");
+  let last = performance.now();
+  const tick = now => {
+    const k = Math.min(50, now - last) / 16.7; last = now;
+    ctx.clearRect(0, 0, TH.W, TH.H);
+    for (const p of TH.parts) {
+      p.ph += 0.02 * k; p.rot += p.vr * k;
+      p.y += cfg.dir * p.vy * (cfg.emoji ? 0.8 : 0.6 + p.r / 3) * k;
+      p.x += (p.vx + Math.sin(p.ph) * (cfg.emoji ? 0.6 : 0.35)) * k;
+      if (cfg.dir > 0 ? p.y > TH.H + 24 : p.y < -24) Object.assign(p, particle(cfg, false));
+      if (p.x < -24) p.x = TH.W + 20; else if (p.x > TH.W + 24) p.x = -20;
+      if (cfg.emoji) {
+        const s = sprite(p.e, p.px), w = p.px * 1.4;
+        ctx.globalAlpha = cfg.dir < 0 ? Math.max(0, Math.min(0.85, p.y / TH.H * 1.4)) : 0.8;   // rising things fade out near the top
+        if (cfg.spin) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.drawImage(s, -w / 2, -w / 2, w, w); ctx.restore(); }
+        else ctx.drawImage(s, p.x - w / 2, p.y - w / 2, w, w);
+      } else if (cfg.bubble) {
+        ctx.globalAlpha = Math.max(0, Math.min(0.7, p.y / TH.H * 1.2));
+        ctx.strokeStyle = "#97ce4c"; ctx.lineWidth = 1.2; ctx.fillStyle = "rgba(151,206,76,.15)";
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.globalAlpha = 0.35 + p.r / 6; ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+      }
+    }
+    TH.raf = requestAnimationFrame(tick);
+  };
+  TH.raf = requestAnimationFrame(tick);
+}
+window.addEventListener("resize", () => { if (TH.raf && TH.cfg) fxResize(TH.cfg); });
+
+// Tunes are synthesized; all melodies are public domain:
+// Jingle Bells (J. Pierpont, 1857), Toccata and Fugue in D minor (J. S. Bach), Twinkle Twinkle Little Star (trad.).
+// "NOTE/beats", R = rest.
+const TUNES = {
+  jingle: { beat: 0.23, voice: "jingle", notes:
+    "E5/1 E5/1 E5/2 E5/1 E5/1 E5/2 E5/1 G5/1 C5/1.5 D5/.5 E5/4 F5/1 F5/1 F5/1.5 F5/.5 F5/1 E5/1 E5/1 E5/.5 E5/.5 E5/1 D5/1 D5/1 E5/1 D5/2 G5/2 " +
+    "E5/1 E5/1 E5/2 E5/1 E5/1 E5/2 E5/1 G5/1 C5/1.5 D5/.5 E5/4 F5/1 F5/1 F5/1.5 F5/.5 F5/1 E5/1 E5/1 E5/.5 E5/.5 G5/1 G5/1 F5/1 D5/1 C5/4" },
+  toccata: { beat: 0.5, voice: "organ", notes:
+    "A4/.25 G4/.25 A4/3 R/.5 G4/.25 F4/.25 E4/.25 D4/.25 C#4/1 D4/3 R/1 " +
+    "A3/.25 G3/.25 A3/3 R/.5 E3/.5 F3/.5 C#3/.5 D3/4" },
+  twinkle: { beat: 0.38, voice: "box", notes:
+    "C5/1 C5/1 G5/1 G5/1 A5/1 A5/1 G5/2 F5/1 F5/1 E5/1 E5/1 D5/1 D5/1 C5/2 " +
+    "G5/1 G5/1 F5/1 F5/1 E5/1 E5/1 D5/2 G5/1 G5/1 F5/1 F5/1 E5/1 E5/1 D5/2 " +
+    "C5/1 C5/1 G5/1 G5/1 A5/1 A5/1 G5/2 F5/1 F5/1 E5/1 E5/1 D5/1 D5/1 C5/2" },
+  space: { beat: 0.3, voice: "theremin", notes:   // an original wobbly sci-fi line
+    "C5/2 G5/1 E5/1 A5/3 G5/1 D#5/2 C5/2 G4/4 R/1 C5/1 D#5/1 G5/1 A#5/1 C6/3 A#5/1 G5/2 D#5/2 C5/4" },
+};
+const midi = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); return m ? 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0) : null; };
+const hz = n => 440 * Math.pow(2, (midi(n) - 69) / 12);
+function playTune(name) {
+  if (TH.stop) { TH.stop(); return; }
+  const tune = TUNES[name], AC = window.AudioContext || window.webkitAudioContext;
+  if (!tune || !AC) return;
+  const ac = new AC(), master = ac.createGain();
+  master.gain.value = tune.voice === "organ" ? 0.11 : 0.16;
+  master.connect(ac.destination);
+  const env = (g, t0, peak, a, end) => { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, end); };
+  const osc = (type, f, t0, t1, dest) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; o.connect(dest); o.start(t0); o.stop(t1); return o; };
+  let theremin = null;
+  if (tune.voice === "theremin") {
+    const g = ac.createGain(), lfo = ac.createOscillator(), depth = ac.createGain();
+    theremin = ac.createOscillator(); theremin.type = "sine";
+    lfo.frequency.value = 6; depth.gain.value = 9; lfo.connect(depth); depth.connect(theremin.frequency);
+    theremin.connect(g); g.connect(master); g.gain.value = 0.9;
+    theremin.start(); lfo.start();
+  }
+  const note = (f, t0, d) => {
+    if (tune.voice === "theremin") { theremin.frequency.setTargetAtTime(f, t0, 0.06); return; }
+    const g = ac.createGain(); g.connect(master);
+    if (tune.voice === "organ") {
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400; lp.connect(g);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(1, t0 + 0.02);
+      g.gain.setValueAtTime(1, t0 + d - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.15);
+      for (const [type, mul, vol] of [["sawtooth", 1, 0.35], ["square", 0.5, 0.25], ["sine", 2, 0.3], ["sine", 1.5, 0.12]]) {
+        const v = ac.createGain(); v.gain.value = vol; v.connect(lp); osc(type, f * mul, t0, t0 + d + 0.2, v);
+      }
+    } else if (tune.voice === "box") {   // music box
+      env(g, t0, 1, 0.005, t0 + 1.2);
+      for (const [mul, vol] of [[1, 1], [2, 0.3], [4.2, 0.1]]) { const v = ac.createGain(); v.gain.value = vol; v.connect(g); osc("sine", f * mul, t0, t0 + 1.3, v); }
+    } else {
+      env(g, t0, 1, 0.012, t0 + Math.max(0.12, Math.min(d * 0.95, 0.7)));
+      for (const [type, mul, vol] of [["triangle", 1, 1], ["sine", 2, 0.25], ["sine", 3, 0.08]]) { const v = ac.createGain(); v.gain.value = vol; v.connect(g); osc(type, f * mul, t0, t0 + d + 0.05, v); }
+    }
+  };
+  let t = ac.currentTime + 0.08;
+  const start = t;
+  for (const tok of tune.notes.split(" ")) {
+    const [n, b] = tok.split("/"), d = parseFloat(b) * tune.beat;
+    if (n !== "R") note(hz(n), t, d);
+    t += d;
+  }
+  if (tune.voice === "jingle") {   // sleigh bells on every beat
+    const noise = ac.createBuffer(1, ac.sampleRate * 0.15, ac.sampleRate), nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nd.length, 3);
+    for (let b = start; b < t; b += tune.beat) {
+      const s = ac.createBufferSource(), hp = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = noise; hp.type = "highpass"; hp.frequency.value = 6500; g.gain.value = 0.35;
+      s.connect(hp); hp.connect(g); g.connect(master); s.start(b);
+    }
+  }
+  if (theremin) { master.gain.setValueAtTime(0.16, t - 0.2); master.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); }
+  $("musicBtn").classList.add("ring");
+  const stop = () => { if (TH.stop !== stop) return; TH.stop = null; $("musicBtn").classList.remove("ring"); ac.close(); };
+  TH.stop = stop;
+  setTimeout(stop, (t - ac.currentTime + (tune.voice === "box" ? 1.4 : 0.6)) * 1000);
+}
+$("musicBtn").onclick = () => { const th = THEMES[TH.name]; if (th && th.music) playTune(th.music); };
+// Saved on the phone, so every browser gets the same theme (localStorage only makes it appear instantly).
+$("themeSel").onchange = async e => {
+  const v = e.target.value;
+  store.set("theme", v); applyTheme();
+  try { await post("/api/settings", { theme: v }); } catch (err) { alert(err.message); }
+};
+setInterval(applyTheme, 3600000);   // "auto" switches by date
+
 // ---------- start; timers pause while the tab is hidden ----------
 applyStatic();
+applyTheme();
 setRange(RANGE_H);
 refresh(); loadHistory(); loadSettings();
 setInterval(() => { if (!document.hidden) refresh(); }, 5000);

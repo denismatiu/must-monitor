@@ -37,7 +37,7 @@ object Backup {
             .put("batterySignManual", s.batterySignManual).put("batterySignLearned", s.batterySignLearned)
             .put("batteryWh", s.batteryWh).put("batteryFullVolts", s.batteryFullVolts)
             .put("phoneLowAlert", s.phoneLowAlert).put("phoneLowPercent", s.phoneLowPercent)
-            .put("inverterOfflineAlert", s.inverterOfflineAlert))
+            .put("inverterOfflineAlert", s.inverterOfflineAlert).put("theme", s.theme))
         val soc = s.socEnergy
         if (!soc.isNaN()) o.put("battery", JSONObject().put("socEnergy", soc).put("socEnergyTs", s.socEnergyTs))
         val ev = JSONArray()
@@ -67,6 +67,7 @@ object Backup {
             if (st.has("batteryFullVolts")) st.optDouble("batteryFullVolts").takeIf { it in 10.0..70.0 }?.let { s.batteryFullVolts = it }
             if (st.has("phoneLowAlert")) s.phoneLowAlert = st.optBoolean("phoneLowAlert")
             if (st.has("phoneLowPercent")) st.optInt("phoneLowPercent").takeIf { it in 1..90 }?.let { s.phoneLowPercent = it }
+            if (st.has("theme")) st.optString("theme").takeIf { it in Settings.THEMES }?.let { s.theme = it }
             if (st.has("inverterOfflineAlert")) s.inverterOfflineAlert = st.optBoolean("inverterOfflineAlert", true)
         }
         // Battery counter: only if newer than ours (or we have none). It is re-validated on the next poll.

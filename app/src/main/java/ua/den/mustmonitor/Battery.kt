@@ -70,9 +70,13 @@ object Battery {
         return out
     }
 
-    /** Adds runtime / time-to-full; call after the load value is final (Bypass estimate applied). */
+    /**
+     * Adds runtime / time-to-full; call after the load value is final (Bypass estimate applied).
+     * @param outageDrain average drain since the grid went off ([Outage]); used instead of the 10-minute
+     *   window once the outage is long enough, so one kettle doesn't swing the estimate.
+     */
     @Synchronized
-    fun estimates(prefs: BatteryPrefs, out: MutableMap<String, Double>, uptime: Long) {
+    fun estimates(prefs: BatteryPrefs, out: MutableMap<String, Double>, uptime: Long, outageDrain: Double? = null) {
         val cap = prefs.batteryWh.toDouble()
         val best = out["must_battery_soc_percent"]
         val charge = out["must_battery_charge_power_watts"]?.takeUnless { it.isNaN() }
@@ -81,10 +85,16 @@ object Battery {
             while (drainWindow.isNotEmpty() && uptime - drainWindow.first().first > LOAD_WINDOW_MS) drainWindow.removeFirst()
         }
         if (best != null && charge != null) {
-            val avgDrain = if (drainWindow.isEmpty()) 0.0 else drainWindow.sumOf { it.second } / drainWindow.size
+            val avgDrain = outageDrain ?: if (drainWindow.isEmpty()) 0.0 else drainWindow.sumOf { it.second } / drainWindow.size
+            out["must_battery_runtime_basis"] = if (outageDrain != null) 1.0 else 0.0
             if (charge < -10 && avgDrain > 10) {
                 val usableWh = (best - RESERVE_PERCENT).coerceAtLeast(0.0) / 100 * cap
                 out["must_battery_runtime_seconds"] = usableWh / avgDrain * 3600
+                // Same estimate from the voltage-based SoC: a second opinion (voltage sags under load,
+                // so this one is usually more pessimistic).
+                out["must_battery_soc_estimate_percent"]?.takeUnless { it.isNaN() }?.let { vs ->
+                    out["must_battery_runtime_voltage_seconds"] = (vs - RESERVE_PERCENT).coerceAtLeast(0.0) / 100 * cap / avgDrain * 3600
+                }
             }
             if (charge > 20 && best < 99.5) {
                 out["must_battery_time_to_full_seconds"] = (100 - best) / 100 * cap / (charge * CHARGE_EFFICIENCY) * 3600

@@ -131,6 +131,13 @@ object GridMessages {
                 append(gapNote)
                 if (dur != null) append(L10n.msg("\nНе було: ", "\nWas out for: ")).append(dur)
                 if (battery != null) append('\n').append(battery)
+                // What the outage cost (averages since the grid went off).
+                val used = listOfNotNull(
+                    v.num("must_outage_soc_used_percent")?.takeIf { it >= 0.5 }?.let { "%.0f%%".format(Locale.ROOT, it) },
+                    v.num("must_outage_energy_wh")?.takeIf { it >= 10 }?.let { "%.2f kWh".format(Locale.ROOT, it / 1000) },
+                ).joinToString(" · ")
+                if (used.isNotEmpty()) append(L10n.msg("\n📉 Витрачено: ", "\n📉 Used: ")).append(used)
+                v.num("must_outage_load_avg_watts")?.let { append(L10n.msg("\n⚡ Сер. навантаження: %.0f W", "\n⚡ Avg load: %.0f W").format(Locale.ROOT, it)) }
             } else {
                 append(if (unseenSince > 0) L10n.msg("🔴 Світла немає (помічено о ", "🔴 Grid is off (noticed at ") else L10n.msg("🔴 Світло зникло о ", "🔴 Grid lost at ")).append(time)
                 if (unseenSince > 0) append(")")
@@ -143,6 +150,12 @@ object GridMessages {
                 if (soc != null && load != null && load > 10) {
                     val usableWh = (soc - Battery.RESERVE_PERCENT).coerceAtLeast(0.0) / 100 * State.batteryWh
                     append(L10n.msg("\n⏳ Вистачить приблизно на ", "\n⏳ Estimated runtime: ")).append(duration((usableWh / load * 3_600_000).toLong()))
+                    // Second opinion from the voltage-based SoC, when the main one is energy-counted.
+                    val vs = v.num("must_battery_soc_estimate_percent")
+                    if (vs != null && v.num("must_battery_soc_energy_percent") != null) {
+                        val vWh = (vs - Battery.RESERVE_PERCENT).coerceAtLeast(0.0) / 100 * State.batteryWh
+                        append(L10n.msg(" (за напругою ≈ ", " (by voltage ≈ ")).append(duration((vWh / load * 3_600_000).toLong())).append(")")
+                    }
                 }
             }
         }

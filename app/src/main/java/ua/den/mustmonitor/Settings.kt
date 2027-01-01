@@ -62,11 +62,17 @@ class Settings(ctx: Context) : BatteryPrefs {
         get() = prefs.getString("tg_lang", "uk") ?: "uk"
         set(v) = prefs.edit().putString("tg_lang", v).apply()
 
+    /** Dashboard theme, shared by all browsers; one of [THEMES] ("auto" picks a seasonal one by date). */
+    var theme: String
+        get() = prefs.getString("theme", "off") ?: "off"
+        set(v) = prefs.edit().putString("theme", v).apply()
+
     val telegramReady: Boolean
         get() = tgEnabled && tgToken.isNotBlank() && tgChatId.isNotBlank()
 
     companion object {
         const val DEFAULT_BATTERY_WH = 3000
         const val DEFAULT_FULL_VOLTS = 27.0
+        val THEMES = setOf("off", "light", "auto", "xmas", "halloween", "kawaii", "portal")
     }
 }

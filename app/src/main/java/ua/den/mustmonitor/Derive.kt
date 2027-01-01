@@ -15,14 +15,18 @@ object Derive {
 
     private const val WORK_STATE_GRID_CHARGING = 6.0
 
-    fun apply(raw: Map<String, Double>, prefs: BatteryPrefs, uptime: Long, wall: Long, gridOn: Boolean?): Map<String, Double> {
+    fun apply(
+        raw: Map<String, Double>, prefs: BatteryPrefs, uptime: Long, wall: Long, gridOn: Boolean?,
+        gridSince: Long = 0, history: () -> List<DoubleArray> = State::historySnapshot,
+    ): Map<String, Double> {
         val v = LinkedHashMap(raw)
         sanitize(v)
         v["must_battery_voltage_volts"]?.let { v["must_battery_soc_estimate_percent"] = Registers.socEstimate(it) }
         gridImport(v)
         val out = LinkedHashMap(Battery.apply(prefs, v, uptime, wall, gridOn))
         loadSign(out)
-        Battery.estimates(prefs, out, uptime)
+        val outageDrain = Outage.apply(out, uptime, gridOn, gridSince, history)
+        Battery.estimates(prefs, out, uptime, outageDrain)
         return out
     }
 

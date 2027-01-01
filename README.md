@@ -4,9 +4,9 @@ Monitor a MUST inverter with a spare Android phone or TV box. You don't need the
 
 **Who it's for:** you have a MUST inverter (PV18 / HBP18 etc.) but no Wi-Fi module, or you'd rather not depend on the vendor cloud. If you have an old Android phone, tablet or TV box lying around, connect it to the inverter's USB port and it becomes a local monitoring server:
 
-- a web dashboard on your home network: battery, load, PV, grid, 24h charts and outage log;
+- a web dashboard on your home network: battery, load, PV, grid, charts for up to 7 days and outage log;
 - Telegram notifications when grid power goes out and comes back, with battery state and estimated runtime;
-- 24h history stored on the device itself, with no cloud or sign-up;
+- 7 days of history stored on the device itself, with no cloud or sign-up;
 - Prometheus metrics if you want Grafana and long-term storage.
 
 <p>
@@ -43,12 +43,13 @@ Connection: Modbus RTU over USB, 19200 8N1, slave address 4.
 
 Open `http://DEVICE_IP:8080/` from any browser on the same network. The app also shows it on its own screen. If the device has no WebView (some cheap TV boxes), the app shows the URL to open instead.
 
-- **At a glance**: state of charge, estimated runtime (or time to full while charging), charging/discharging current and power, how long the grid has been on/off, and the battery of the phone running the app.
+- **At a glance**: state of charge, estimated runtime (plus a second estimate from the voltage-based charge; or time to full while charging), charging/discharging current and power, how long the grid has been on/off, and the battery of the phone running the app.
 - **Status that survives switchover glitches**: online / updating… / inverter not responding, with the age of the last reading; one missed poll doesn't flip it to offline. Stale values are dimmed.
 - **Live values**, refreshed every 5 s; secondary ones (PV voltage, output frequency, temperatures…) are folded under **Details**.
-- **History** (1h / 6h / 24h) with time-weighted stats: average and peak load, consumed kWh, PV kWh, number of outages, time without grid. Only measured time is counted.
-- **Charts** for power, battery state of charge and grid voltage. Outages are shaded red; periods with no data (monitoring was off) are hatched grey; spikes don't flatten the scale. Hover or tap shows the values on all charts; arrow keys work too (TV remote).
+- **History** (1h / 6h / 24h, or any period up to 7 days via “Other…”) with time-weighted stats: average and peak load, consumed kWh, PV kWh, number of outages, time without grid in hours and as a share of the period. Only measured time is counted. Periods longer than 24h are drawn averaged (about 1000 points per chart).
+- **Charts** for power, battery state of charge and grid voltage. Outages are shaded red; periods with no data (monitoring was off) are hatched grey. Spikes don't flatten the scale and aren't cut off either: values beyond the normal range are drawn in a compressed band at the top (or bottom), labelled with the extreme value. Hover or tap shows the values on all charts; arrow keys work too (TV remote).
 - **Outage log** with start, end and duration. An outage that overlaps a data gap is marked as approximate.
+- **Themes** (Settings → Appearance): dark (default), light, and festive ones with animation and a tune button: Christmas 🎄 (snow, garland, Santa with reindeer, penguins, Jingle Bells), Halloween 🎃 (falling leaves, bats, a spider, pumpkins and a ghost, Bach's Toccata), Kawaii 🎀 (pink, hearts and flowers, kittens, Twinkle Twinkle) and Portal 🧪 (neon green, bubbles, a flying saucer, a spinning portal). “By season” switches to Halloween on Oct 24 – Nov 1 and Christmas on Dec 15 – Jan 15. The theme is saved on the phone, so it is the same in every browser. Tunes are public-domain melodies synthesized in the browser; animations are off when the system asks for reduced motion.
 - Polling pauses while the tab is hidden; after the first load only new history rows are fetched.
 
 ### Telegram notifications
@@ -59,7 +60,7 @@ Open `http://DEVICE_IP:8080/` from any browser on the same network. The app also
 
 The bot then posts:
 
-- 🔴 **Grid lost** with the time, how long the grid was on, battery %, voltage, load and estimated runtime.
+- 🔴 **Grid lost** with the time, how long the grid was on, battery %, voltage, load and estimated runtime (by energy counter and by voltage).
 - 🟢 **Grid restored** with the time, how long it was out, and battery %.
 - If monitoring was not running when the change happened (app stopped, inverter off, USB unplugged), the message says the change was only *noticed* at that time and shows no duration, instead of reporting a wrong one.
 - ⚠️ **Inverter not responding** for 3+ minutes, and ✅ when it is back (on by default, can be turned off). While the inverter is silent, grid notifications cannot work.
@@ -73,13 +74,13 @@ Grid detection uses hysteresis: on above 170 V, off below 150 V. A change must h
 - **State of charge, two ways.**
   - *By energy (main value).* The app counts energy in and out of the battery, using 95% charge efficiency and the capacity from Settings (**Capacity**, default 3000 Wh). It recalibrates to 100% after the battery has held the **full voltage** (Settings, default 27.0 V; set it a bit below your inverter's float voltage) for ~5 minutes with almost no current. The value is saved every minute and survives restarts. After a long stop it is re-seeded from voltage only if the battery is near rest (voltage reads high while charging and low under load). On a fresh install it waits for rest or for a full battery before showing a value. **Reset charge counter** re-seeds it from voltage.
   - *By voltage.* An 8S LiFePO4 curve. This is only rough under load or while charging. It is shown for comparison and used as the starting point of the energy counter.
-- **Runtime estimate** = (state of charge − 10% reserve) × capacity ÷ average battery discharge power over the last 10 minutes. The discharge power is used rather than the load because the inverter consumes power itself: on an HBP18, 100 W of load drains ~143 W from the battery.
+- **Runtime estimate** = (state of charge − 10% reserve) × capacity ÷ average battery discharge power since the outage began (for the first 10 minutes of an outage, and outside outages: over the last 10 minutes). Averaging over the whole outage keeps a kettle or a microwave from swinging the estimate. The dashboard and the “grid is back” message also show the average load and the charge / energy used since the outage began. The discharge power is used rather than the load because the inverter consumes power itself: on an HBP18, 100 W of load drains ~143 W from the battery.
 - **Time to full** while charging = remaining capacity ÷ charge power.
 
 ### History storage
 
 - One point every 30 s, averaged over the 5 s polls. Peak load is stored separately.
-- Kept for 24 h in the app's private storage (`files/history.csv`). Grid on/off events go in `files/events.csv`.
+- Kept for 7 days in the app's private storage (`files/history.csv`). Grid on/off events go in `files/events.csv`.
 - Survives app restarts, updates and reboots. Uninstalling the app deletes it.
 - **Wrong clock after a reboot.** Cheap TV boxes often boot with a wrong date and can't sync it without internet. If the system time is earlier than the last time known to be correct, the app approximates the time (last known time + uptime) until the clock syncs. Timestamps are then slightly early, and messages are marked with "≈".
 
@@ -167,7 +168,7 @@ The service restarts by itself after the update. Never expose adb directly to th
 | `GET /` | Web dashboard |
 | `GET /metrics` | Prometheus metrics |
 | `GET /api/state` | Current values, inverter and grid state, `now` (device time), SoC source, phone battery, startup errors |
-| `GET /api/history?since=TS` | Last 24 h: `{keys, rows}`, one row per 30 s. `since` (unix seconds) returns only newer rows. |
+| `GET /api/history?since=TS` | Last 7 days: `{keys, rows}`, one row per 30 s (about 1 MB for a full week). `since` (unix seconds) returns only newer rows. |
 | `GET /api/events` | Grid transitions `[ts_ms, on]` and current grid state |
 | `GET /api/settings` | Settings. The bot token is never returned, only its last 4 characters. |
 | `POST /api/settings` | Form fields: `token`, `clearToken=1`, `chatId`, `enabled`, `tgLang` (`uk` / `en`), `inverterOfflineAlert`, `phoneLowAlert`, `phoneLowPercent`, `batterySign` (`0` auto / `1` / `-1`), `batteryWh`, `batteryFullVolts`, `socReset=1`. All fields are validated before anything is saved. Optional `lang` (`uk` / `en`) selects the language of error messages. |
@@ -207,6 +208,8 @@ Main metrics:
 | `must_battery_soc_percent` | Best state of charge (energy-based if known, else voltage) |
 | `must_battery_soc_energy_percent` | State of charge by energy counting |
 | `must_battery_runtime_seconds`, `must_battery_time_to_full_seconds` | Estimates (present while discharging / charging) |
+| `must_outage_load_avg_watts`, `must_outage_drain_avg_watts`, `must_outage_energy_wh`, `must_outage_soc_used_percent` | Since the current outage began (present while the grid is off) |
+| `must_battery_runtime_voltage_seconds` | Same runtime estimate from the voltage-based SoC (usually more pessimistic: voltage sags under load) |
 | `must_device_battery_percent`, `must_device_charging` | Battery of the phone running the app |
 | `must_battery_soc_estimate_percent` | State of charge estimated from voltage |
 | `must_pv_power_watts`, `must_pv_voltage_volts`, `must_pv_charger_current_amps` | PV |
